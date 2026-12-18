@@ -79,7 +79,7 @@ frontend/src/       React + TypeScript: App.tsx, components/, i18n.ts (Việt/An
 src/models/         10 mô hình
 src/evaluation/     5 độ đo (metrics.py), bộ đánh giá Top-K (evaluator.py), benchmark phần phim
 scripts/            train_music_models.py (huấn luyện + đánh giá phần nhạc), ensure_artifacts.py
-models/checkpoints/ checkpoint phần phim (.pkl); phần nhạc nằm trong music/ (tải từ GitHub Release)
+models/checkpoints/ checkpoint phần phim (.pkl); phần nhạc nằm trong music/ (tải từ nhánh `artifacts`)
 results/            kết quả thực nghiệm (.csv)
 ```
 
@@ -101,7 +101,7 @@ Poster phim lấy từ Wikipedia, ảnh bìa và đoạn nghe thử 30 giây l�
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
 # tải dữ liệu + checkpoint nhạc (chỉ lần đầu)
-ARTIFACTS_DOWNLOAD_URL=<link file production_artifacts.tar.gz trong GitHub Release> python scripts/ensure_artifacts.py
+ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/artifacts/production_artifacts.tar.gz python scripts/ensure_artifacts.py
 python -m uvicorn backend.app.main:app --port 8000
 
 cd frontend && npm install && npm run dev                # http://localhost:5173
@@ -114,9 +114,10 @@ Kiểm thử: `pytest tests` và `cd frontend && npm test`.
 
 ## Triển khai
 
-- **Render** (backend, Docker, `Dockerfile.backend`): biến môi trường `ARTIFACTS_DOWNLOAD_URL`
-  (link `production_artifacts.tar.gz` của bản release mới nhất), `CORS_ORIGINS`, `MAX_CACHED_MODELS=3`.
-  Tạo lại file này bằng `python scripts/ensure_artifacts.py --pack`.
+- **Render** (backend, Docker, `Dockerfile.backend`): biến môi trường
+  `ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/artifacts/production_artifacts.tar.gz`,
+  `ARTIFACTS_SHA256` (ghi trong README của nhánh `artifacts`), `CORS_ORIGINS`, `MAX_CACHED_MODELS=3`.
+  File dữ liệu nằm ở nhánh riêng `artifacts`; tạo lại bằng `python scripts/ensure_artifacts.py --pack`.
 - **Vercel** (frontend, thư mục `frontend`): biến môi trường `VITE_API_BASE_URL=https://cineai-musicai-backend.onrender.com`.
 
 Gói miễn phí của Render tắt máy chủ sau 15 phút không dùng; lần mở đầu tiên mất khoảng 30–60 giây và web sẽ báo điều đó.

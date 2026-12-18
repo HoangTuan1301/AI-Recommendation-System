@@ -198,6 +198,8 @@ def final():
         t = time.time(); fit_model(mid, model, train, n_items, best[mid].get("neg_ratio", 4)); fit_s = time.time() - t
         t = time.time(); m = evaluate(model, ev); eval_s = time.time() - t
         cache[mid] = model
+        if mid == "content_based":
+            model.compact()  # sparse TF-IDF matrices: same results, far less memory
         joblib.dump(model, CKPT / f"{mid}.pkl", compress=3)
         rows.append({"model_id": mid, "model": model.name, **m,
                      "evaluation_users": len(ev.evaluation_users),

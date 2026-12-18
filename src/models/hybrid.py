@@ -199,7 +199,7 @@ class HybridRecommender(BaseRecommender):
                 dtype=np.int64,
             )
             cand_vectors = self.cb_model.item_features[valid_indices]
-            return np.dot(cand_vectors, profile).astype(np.float32)
+            return np.asarray(cand_vectors @ profile).ravel().astype(np.float32)
 
         # Point-wise fallback
         scores = []

@@ -1,4 +1,5 @@
-# Backend runtime dependencies (torch is installed CPU-only in Dockerfile.backend)
+# Backend runtime dependencies. PyTorch is NOT needed: NeuMF is served with NumPy
+# (src/models/neural_cf_numpy.py). PyTorch is only used for training (requirements.txt).
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 pandas>=2.2.0
@@ -6,4 +7,3 @@ numpy>=1.26.0
 scipy>=1.13.0
 scikit-learn>=1.5.0
 joblib>=1.4.0
-torch>=2.2.0

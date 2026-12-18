@@ -45,6 +45,26 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+class SparseRows:
+    """Row-indexable matrix stored sparse; indexing returns dense rows.
+
+    TF-IDF vectors and user profiles are mostly zeros. Keeping them as dense arrays
+    costs ~90 MB for the music catalogue, which does not fit the 512 MB server.
+    `m[i]` returns a dense 1-D row like the numpy array it replaces; `m[[i, j]]`
+    returns a sparse block, used with `@` (matrix product), so the maths is unchanged.
+    """
+
+    def __init__(self, dense: np.ndarray) -> None:
+        self.matrix = csr_matrix(np.asarray(dense, dtype=np.float32))
+        self.shape = self.matrix.shape
+        self.dtype = np.float32
+
+    def __getitem__(self, idx):
+        if np.isscalar(idx):
+            return self.matrix[int(idx)].toarray()[0]
+        return self.matrix[idx]
+
+
 class ContentBasedRecommender(BaseRecommender):
     """Vectorized Content-Based Recommender utilizing TF-IDF and Cosine Similarity."""
 
@@ -198,13 +218,21 @@ class ContentBasedRecommender(BaseRecommender):
         # Vectorized dot product for candidate items
         cand_indices = np.array(eval_candidates, dtype=int)
         cand_vectors = self.item_features[cand_indices]  # (K, D)
-        scores = np.dot(cand_vectors, profile)           # (K,)
+        scores = np.asarray(cand_vectors @ profile).ravel()  # (K,), works dense or sparse
 
         # Sort by score desc, then movie_id asc
         scored_pairs = list(zip(eval_candidates, scores))
         scored_pairs.sort(key=lambda x: (-x[1], x[0]))
 
         return [mid for mid, _ in scored_pairs[:top_n]]
+
+    def compact(self) -> "ContentBasedRecommender":
+        """Store item features and user profiles sparse (call after fit, before saving)."""
+        if isinstance(self.item_features, np.ndarray):
+            self.item_features = SparseRows(self.item_features)
+        if isinstance(self.user_profiles, np.ndarray):
+            self.user_profiles = SparseRows(self.user_profiles)
+        return self
 
     def predict(self, user_id: int, movie_id: int) -> float:
         """Predict cosine similarity preference score between user profile and movie.

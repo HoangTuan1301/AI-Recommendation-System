@@ -107,7 +107,9 @@ python -m uvicorn backend.app.main:app --port 8000
 cd frontend && npm install && npm run dev                # http://localhost:5173
 ```
 
-Huấn luyện lại phần nhạc: `python scripts/train_music_models.py tune` rồi `python scripts/train_music_models.py final`.
+Huấn luyện lại phần nhạc: `python scripts/train_music_models.py tune` rồi `python scripts/train_music_models.py final`,
+sau đó `python scripts/compact_checkpoints.py` (lưu TF-IDF dạng thưa và chuyển NeuMF sang NumPy để máy chủ
+không cần PyTorch; kết quả gợi ý giữ nguyên, bộ nhớ máy chủ giảm từ ~935 MB xuống ~315 MB).
 Phần phim: `python src/evaluation/benchmark_phase4c.py`.
 
 Kiểm thử: `pytest tests` và `cd frontend && npm test`.

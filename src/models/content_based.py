@@ -45,6 +45,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+def plain_strings(df: pd.DataFrame) -> pd.DataFrame:
+    """Turn pandas string columns into object columns (no pyarrow needed to unpickle)."""
+    cols = [c for c in df.columns if isinstance(df[c].dtype, pd.StringDtype)]
+    out = df.astype({c: object for c in cols}) if cols else df.copy()
+    out.columns = pd.Index(list(out.columns), dtype=object)  # column names too
+    out.index = pd.Index(out.index.to_numpy(), dtype=object if out.index.dtype == object else None)
+    return out
+
+
 class SparseRows:
     """Row-indexable matrix stored sparse; indexing returns dense rows.
 
@@ -227,7 +236,12 @@ class ContentBasedRecommender(BaseRecommender):
         return [mid for mid, _ in scored_pairs[:top_n]]
 
     def compact(self) -> "ContentBasedRecommender":
-        """Store item features and user profiles sparse (call after fit, before saving)."""
+        """Store item features and user profiles sparse (call after fit, before saving).
+
+        Text columns of the metadata table are also stored as plain Python strings,
+        so the checkpoint loads on servers without the optional `pyarrow` package.
+        """
+        self.movies_df = plain_strings(self.movies_df)
         if isinstance(self.item_features, np.ndarray):
             self.item_features = SparseRows(self.item_features)
         if isinstance(self.user_profiles, np.ndarray):

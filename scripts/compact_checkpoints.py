@@ -21,6 +21,9 @@ for folder in ["models/checkpoints", "models/checkpoints/music"]:
         before = [model.recommend(u, top_n=10) for u in users]
         scores_before = [model.predict(u, i) for u, r in zip(users, before) for i in r[:3]]
         cb.compact()
+        if hasattr(model, "movies_df"):  # Hybrid keeps its own copy of the metadata table
+            from src.models.content_based import plain_strings
+            model.movies_df = plain_strings(model.movies_df)
         after = [model.recommend(u, top_n=10) for u in users]
         scores_after = [model.predict(u, i) for u, r in zip(users, after) for i in r[:3]]
         assert before == after, f"{path}: recommendations changed"

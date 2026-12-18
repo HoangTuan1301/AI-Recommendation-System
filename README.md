@@ -117,7 +117,8 @@ Kiểm thử: `pytest tests` và `cd frontend && npm test`.
 ## Triển khai
 
 - **Render** (backend, Docker, `Dockerfile.backend`): biến môi trường
-  `ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/artifacts/production_artifacts.tar.gz`,
+  `ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/<commit của nhánh artifacts>/production_artifacts.tar.gz`
+  (dùng mã commit thay vì tên nhánh, vì bộ nhớ đệm của GitHub có thể trả về bản cũ trong vài phút),
   `ARTIFACTS_SHA256` (ghi trong README của nhánh `artifacts`), `CORS_ORIGINS`, `MAX_CACHED_MODELS=3`.
   File dữ liệu nằm ở nhánh riêng `artifacts`; tạo lại bằng `python scripts/ensure_artifacts.py --pack`.
 - **Vercel** (frontend, thư mục `frontend`): biến môi trường `VITE_API_BASE_URL=https://cineai-musicai-backend.onrender.com`.

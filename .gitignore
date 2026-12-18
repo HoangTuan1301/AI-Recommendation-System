@@ -252,6 +252,10 @@ data/music/processed/*
 results/*
 !results/.gitkeep
 !results/*.csv
+!results/music/
+results/music/*
+!results/music/*.csv
+!results/music/*.json
 *.log
 
 # OS & Editor specific

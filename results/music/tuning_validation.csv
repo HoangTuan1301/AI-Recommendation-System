@@ -1,0 +1,26 @@
+model_id,params,precision_at_10,recall_at_10,f1_at_10,ndcg_at_10,hit_rate_at_10,fit_seconds
+popularity,"{""method"": ""rating_count""}",0.0123,0.0558,0.0189,0.0365,0.1044,0.03
+popularity,"{""method"": ""weighted_rating""}",0.0008,0.0044,0.0013,0.0022,0.0083,0.03
+content_based,{},0.0123,0.067,0.0199,0.0441,0.1075,0.1
+user_cf,"{""k_neighbors"": 40, ""neg_ratio"": 4}",0.0276,0.1374,0.0433,0.094,0.2262,0.61
+user_cf,"{""k_neighbors"": 20, ""neg_ratio"": 4}",0.0281,0.14,0.0441,0.0968,0.229,0.62
+user_cf,"{""k_neighbors"": 80, ""neg_ratio"": 4}",0.0265,0.1316,0.0415,0.0889,0.2183,0.56
+user_cf,"{""k_neighbors"": 40, ""neg_ratio"": 8}",0.0286,0.142,0.0448,0.097,0.2317,0.99
+item_cf,"{""k_neighbors"": 30, ""neg_ratio"": 4}",0.0315,0.1604,0.0498,0.1092,0.2552,0.68
+item_cf,"{""k_neighbors"": 50, ""neg_ratio"": 4}",0.0311,0.1577,0.0491,0.1075,0.2528,0.68
+item_cf,"{""k_neighbors"": 100, ""neg_ratio"": 4}",0.0313,0.161,0.0495,0.1084,0.2528,0.7
+item_cf,"{""k_neighbors"": 50, ""neg_ratio"": 8}",0.0329,0.1691,0.0519,0.1124,0.2631,1.04
+knn_baseline,"{""k_neighbors"": 30, ""neg_ratio"": 4}",0.0129,0.0579,0.0198,0.0372,0.1091,1.42
+knn_baseline,"{""k_neighbors"": 50, ""neg_ratio"": 4}",0.013,0.0577,0.0199,0.0372,0.1095,1.36
+knn_baseline,"{""k_neighbors"": 50, ""neg_ratio"": 8}",0.0142,0.063,0.0217,0.0416,0.1171,1.79
+svd,"{""n_factors"": 20, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 30, ""neg_ratio"": 4}",0.0143,0.0625,0.0218,0.0408,0.1238,2.98
+svd,"{""n_factors"": 50, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 30, ""neg_ratio"": 4}",0.0168,0.0733,0.0256,0.0493,0.1413,5.73
+svd,"{""n_factors"": 50, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 30, ""neg_ratio"": 8}",0.0178,0.0772,0.027,0.0535,0.1429,10.29
+svdpp,"{""n_factors"": 20, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 20, ""neg_ratio"": 4}",0.0154,0.0687,0.0235,0.0455,0.1337,25.5
+nmf,"{""n_factors"": 20, ""learning_rate"": 0.005, ""regularization"": 0.02, ""n_epochs"": 30, ""neg_ratio"": 4}",0.0121,0.053,0.0184,0.0344,0.1008,3.35
+nmf,"{""n_factors"": 50, ""learning_rate"": 0.005, ""regularization"": 0.02, ""n_epochs"": 30, ""neg_ratio"": 4}",0.0125,0.0539,0.019,0.0353,0.1036,5.98
+neural_cf,"{""n_factors_gmf"": 32, ""n_factors_mlp"": 64, ""layers"": [128, 64, 32], ""n_epochs"": 10}",0.0134,0.0588,0.0204,0.0382,0.1115,61.68
+neural_cf,"{""n_factors_gmf"": 32, ""n_factors_mlp"": 64, ""layers"": [128, 64, 32], ""n_epochs"": 20}",0.0152,0.0681,0.0234,0.0447,0.1262,157.67
+hybrid,"{""alpha"": 0.8}",0.032,0.1636,0.0505,0.1075,0.2603,0.02
+hybrid,"{""alpha"": 0.6}",0.0287,0.1496,0.0455,0.0984,0.2401,0.02
+hybrid,"{""alpha"": 0.9}",0.0327,0.1682,0.0516,0.1109,0.2627,0.02

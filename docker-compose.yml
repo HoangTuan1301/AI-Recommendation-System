@@ -7,7 +7,7 @@ version: '3.8'
 
 services:
   # ----------------------------------------------------------------------------
-  # FastAPI Unified Recommendation Backend (10 CineAI Models + 6 MusicAI Models)
+  # FastAPI Unified Recommendation Backend (10 models x 2 domains)
   # ----------------------------------------------------------------------------
   backend:
     build:
@@ -29,7 +29,7 @@ services:
       - ./models/checkpoints:/app/models/checkpoints:ro
       - ./results:/app/results:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 20s
       timeout: 5s
       retries: 3
@@ -38,7 +38,7 @@ services:
       - recommendation-net
 
   # ----------------------------------------------------------------------------
-  # React + TypeScript + Tailwind CSS Frontend (Nginx SPA + Reverse Proxy)
+  # React + TypeScript Frontend (Nginx SPA + Reverse Proxy)
   # ----------------------------------------------------------------------------
   frontend:
     build:

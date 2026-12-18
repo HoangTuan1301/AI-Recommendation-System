@@ -1,0 +1,11 @@
+model_id,model,precision_at_10,recall_at_10,f1_at_10,ndcg_at_10,hit_rate_at_10,evaluation_users,fit_time_seconds,evaluate_time_seconds,params
+popularity,Popularity,0.012,0.0591,0.0187,0.0367,0.1004,2520,0.03,2.97,"{""method"": ""rating_count""}"
+content_based,Content-Based,0.0125,0.0705,0.0203,0.0468,0.1091,2520,0.11,20.25,{}
+user_cf,User-Based CF,0.0298,0.1549,0.0473,0.1041,0.2393,2520,1.04,6.2,"{""k_neighbors"": 40, ""neg_ratio"": 8}"
+item_cf,Item-Based CF,0.0331,0.1664,0.0522,0.1159,0.2587,2520,1.15,4.93,"{""k_neighbors"": 50, ""neg_ratio"": 8}"
+knn_baseline,KNNBaseline,0.0141,0.0673,0.0218,0.0421,0.1159,2520,1.78,5.57,"{""k_neighbors"": 50, ""neg_ratio"": 8}"
+svd,SVD,0.0183,0.0883,0.0283,0.0602,0.1508,2520,10.62,3.33,"{""n_factors"": 50, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 30, ""neg_ratio"": 8}"
+svdpp,SVD++,0.0167,0.0815,0.026,0.0531,0.1421,2520,24.22,2.87,"{""n_factors"": 20, ""learning_rate"": 0.01, ""regularization"": 0.05, ""n_epochs"": 20, ""neg_ratio"": 4}"
+nmf,NMF,0.0127,0.0629,0.0197,0.039,0.1083,2520,5.91,2.96,"{""n_factors"": 50, ""learning_rate"": 0.005, ""regularization"": 0.02, ""n_epochs"": 30, ""neg_ratio"": 4}"
+neural_cf,Neural CF,0.0161,0.078,0.025,0.0475,0.1393,2520,151.86,161.9,"{""n_factors_gmf"": 32, ""n_factors_mlp"": 64, ""layers"": [128, 64, 32], ""n_epochs"": 20}"
+hybrid,Hybrid,0.0323,0.1639,0.0511,0.1147,0.2563,2520,0.03,29.55,"{""alpha"": 0.9}"

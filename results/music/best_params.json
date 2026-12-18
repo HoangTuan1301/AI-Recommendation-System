@@ -1,0 +1,52 @@
+{
+  "popularity": {
+    "method": "rating_count"
+  },
+  "content_based": {},
+  "user_cf": {
+    "k_neighbors": 40,
+    "neg_ratio": 8
+  },
+  "item_cf": {
+    "k_neighbors": 50,
+    "neg_ratio": 8
+  },
+  "knn_baseline": {
+    "k_neighbors": 50,
+    "neg_ratio": 8
+  },
+  "svd": {
+    "n_factors": 50,
+    "learning_rate": 0.01,
+    "regularization": 0.05,
+    "n_epochs": 30,
+    "neg_ratio": 8
+  },
+  "svdpp": {
+    "n_factors": 20,
+    "learning_rate": 0.01,
+    "regularization": 0.05,
+    "n_epochs": 20,
+    "neg_ratio": 4
+  },
+  "nmf": {
+    "n_factors": 50,
+    "learning_rate": 0.005,
+    "regularization": 0.02,
+    "n_epochs": 30,
+    "neg_ratio": 4
+  },
+  "neural_cf": {
+    "n_factors_gmf": 32,
+    "n_factors_mlp": 64,
+    "layers": [
+      128,
+      64,
+      32
+    ],
+    "n_epochs": 20
+  },
+  "hybrid": {
+    "alpha": 0.9
+  }
+}

@@ -45,6 +45,8 @@ PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 class TestPhase2Pipeline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not (REPO_ROOT / "data" / "raw" / "ml-100k" / "u.data").exists():
+            raise unittest.SkipTest("raw MovieLens 100K not downloaded (data/raw/ml-100k)")
         cls.raw_ratings, cls.raw_movies, cls.raw_users = load_movielens_100k(
             REPO_ROOT / "data" / "raw" / "ml-100k"
         )

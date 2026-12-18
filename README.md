@@ -1,205 +1,122 @@
-# Multi-Domain AI Recommendation System (CineAI V2.0 + MusicAI)
+# Gợi ý phim & nhạc bằng 10 mô hình AI
 
-> Nền tảng Gợi ý Đa miền Thông minh (Multi-Domain AI Recommendation Platform) ứng dụng Trí tuệ nhân tạo và Học máy chuyên sâu, tích hợp hai miền giải trí hàng đầu: **Phim ảnh (CineAI)** và **Âm nhạc (MusicAI)** trong cùng một ứng dụng web cao cấp.
+Bài tập lớn học phần **Trí tuệ nhân tạo** (Đại học Công nghiệp Hà Nội, nhóm 13).
+Đề tài: *Xây dựng chương trình gợi ý phim / bài hát theo sở thích ứng dụng Trí tuệ nhân tạo.*
 
-Dự án Bài tập lớn môn **Trí tuệ nhân tạo (AI)** — Học kỳ 5
-**Khoa Công nghệ Thông tin — Trường Đại học**
-**Tác giả:** Đội ngũ Kỹ sư AI & Kiến trúc sư Phần mềm Full-Stack K5
-**GitHub:** [https://github.com/HoangTuan1301/AI-Recommendation-System](https://github.com/HoangTuan1301/AI-Recommendation-System)
+- Web: https://ai-recommendation-system-seven.vercel.app
+- API: https://cineai-musicai-backend.onrender.com/docs
 
----
+Hệ thống dùng **cùng 10 mô hình** cho cả hai miền dữ liệu và so sánh chúng bằng **5 độ đo** xếp hạng
+(Precision@10, Recall@10, F1@10, NDCG@10, Hit Rate@10).
 
-## 1. Giới thiệu Tổng quan Nền tảng Đa miền
+| Miền | Dữ liệu | Phản hồi |
+|---|---|---|
+| Phim | MovieLens 100K: 943 người dùng, 1.682 phim, 100.000 lượt chấm 1–5 sao | Tường minh (số sao) |
+| Nhạc | Million Song Dataset, Taste Profile: 2.520 người dùng, 2.706 bài hát, 46.682 tương tác | Ẩn (số lượt nghe) |
 
-Hệ thống khuyến nghị (Recommendation System) là phân nhánh cốt lõi của Trí tuệ nhân tạo, giúp giải quyết bài toán quá tải thông tin và cá nhân hóa trải nghiệm người dùng. Dự án mở rộng an toàn từ CineAI V2.0 thành nền tảng đa miền hoàn chỉnh, gồm **16 mô hình AI được huấn luyện và kiểm định khoa học**:
+## 10 mô hình
 
-1. **🎬 CineAI (Phim ảnh — Explicit Feedback):**
-   - Tập dữ liệu: **MovieLens 100K** (100.000 đánh giá 1–5 sao từ 943 người dùng trên 1.682 bộ phim).
-   - **10 mô hình AI:** Neural CF (NeuMF), Weighted Hybrid, User-Based CF, Item-Based CF, KNN Baseline, SVD++, Funk SVD, Popularity Baseline, Non-negative MF (NMF), Content-Based (TF-IDF).
-   - Giao diện Netflix-inspired chuẩn điện ảnh: Khám phá, Đề xuất cá nhân hóa, AI Lab & Benchmark, So sánh đối đầu (Model Battle).
+| # | Mô hình | Nhóm | Mã nguồn |
+|---|---|---|---|
+| 1 | Popularity | Cơ sở | `src/models/popularity.py` |
+| 2 | Content-Based (TF-IDF + cosine) | Dựa trên nội dung | `src/models/content_based.py` |
+| 3 | User-Based CF | Lọc cộng tác láng giềng | `src/models/user_cf.py` |
+| 4 | Item-Based CF | Lọc cộng tác láng giềng | `src/models/item_cf.py` |
+| 5 | KNNBaseline | Lọc cộng tác láng giềng | `src/models/knn_baseline.py` |
+| 6 | SVD (Funk SVD) | Phân rã ma trận | `src/models/svd.py` |
+| 7 | SVD++ | Phân rã ma trận | `src/models/svdpp.py` |
+| 8 | NMF | Phân rã ma trận | `src/models/nmf.py` |
+| 9 | NeuMF (GMF + MLP) | Học sâu | `src/models/neural_cf.py` |
+| 10 | Hybrid (CF + Content-Based) | Kết hợp | `src/models/hybrid.py` |
 
-2. **🎵 MusicAI (Âm nhạc — Implicit Feedback):**
-   - Tập dữ liệu: **Million Song Dataset — Taste Profile** (MSD 10-core: 2.520 người dùng, 2.706 bài hát, 46.682 tương tác user–song).
-   - **6 mô hình AI:** Item-Based CF (Top 1 Benchmark), User-Based CF, Implicit ALS (Hu-Koren-Volinsky), Bayesian Personalized Ranking (BPR-MF), Implicit Neural CF (PyTorch NeuMF), Popularity Baseline.
-   - Gợi ý cá nhân hóa ở **cấp độ từng bài hát (`song_id`)**, loại trừ 100% bài hát đã nghe trong lịch sử huấn luyện (Deduplication), tự động chuyển sang Popularity khi gặp người dùng mới (Cold-Start Fallback).
+**Phần nhạc** dùng lại nguyên các lớp mô hình trên. Vì chỉ có số lượt nghe, mỗi lượt nghe được đổi thành
+điểm 1–5: `r = 1 + 4 · min(1, log(1 + lượt_nghe) / log(21))`. Dữ liệu ẩn không có "không thích", nên với
+6 mô hình học điểm số (User-CF, Item-CF, KNNBaseline, SVD, SVD++, NMF) ta thêm các bài chưa nghe lấy mẫu
+ngẫu nhiên với điểm 0 (*negative sampling*, tỷ lệ `neg_ratio` bài chưa nghe cho mỗi bài đã nghe);
+NeuMF tự lấy mẫu âm như ở phần phim. Tham số được chọn trên tập validation
+(`results/music/tuning_validation.csv`, `results/music/best_params.json`).
 
-3. **🔄 Domain Switcher (Chuyển đổi Ngữ cảnh Hai chiều):**
-   - Nút chuyển đổi tức thời giữa *Movies* (theme đỏ Netflix) và *Music* (theme xanh ngọc lục bảo Emerald).
-   - Tự động đồng bộ URL routing, menu điều hướng và bộ chọn người dùng mẫu theo miền.
+## Kết quả trên tập test (K = 10)
 
----
+Kết quả đầy đủ: `results/phase4c_metrics.csv` (phim) và `results/music/test_metrics_10_models.csv` (nhạc).
+Web cũng hiển thị bảng này ở thẻ *So sánh 10 mô hình*.
 
-## 2. Bảng Xếp hạng Benchmark Khoa học của 16 Mô hình AI
+**Phim (MovieLens 100K, 935 người dùng test, phù hợp = chấm từ 4 sao)**
 
-### A. CineAI: Bảng xếp hạng Top-10 trên Tập Test MovieLens 100K (N = 935 users)
-| Hạng | Tên Mô hình | Họ Thuật toán | Precision@10 | Recall@10 | NDCG@10 | Hit Rate@10 | Latency (ms) |
-|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|
-| **1** | **Neural CF (NeuMF)** | **Deep Learning (PyTorch)** | **0.2251** | **0.2391** | **0.3083** | **82.03%** | 11.54 ms |
-| **2** | **Hybrid Ensemble** | **Weighted Hybrid (CF + CB)** | **0.1475** | **0.1327** | **0.1943** | **65.78%** | 12.10 ms |
-| 3 | User-Based CF | Neighborhood CF (Pearson KNN) | 0.1467 | 0.1352 | 0.1948 | 65.24% | 10.71 ms |
-| 4 | Item-Based CF | Neighborhood CF (Adjusted Cosine) | 0.1247 | 0.1146 | 0.1611 | 59.04% | 10.85 ms |
-| 5 | KNN Baseline | Neighborhood with User/Item Biases | 0.1059 | 0.0816 | 0.1316 | 50.27% | 3.53 ms |
-| 6 | SVD++ | Matrix Factorization + Implicit History | 0.0896 | 0.0701 | 0.1089 | 47.59% | 4.67 ms |
-| 7 | Funk SVD | Regularized Matrix Factorization | 0.0711 | 0.0508 | 0.0715 | 40.32% | 3.75 ms |
-| 8 | Popularity Baseline | Bayesian Average Rating | 0.0653 | 0.0497 | 0.0764 | 39.14% | 2.15 ms |
-| 9 | NMF | Non-Negative Matrix Factorization | 0.0542 | 0.0380 | 0.0525 | 33.16% | 3.32 ms |
-| 10 | Content-Based | TF-IDF Cosine Similarity | 0.0236 | 0.0199 | 0.0296 | 18.72% | 5.37 ms |
+| Mô hình | Precision@10 | Recall@10 | F1@10 | NDCG@10 | Hit Rate@10 |
+|---|---|---|---|---|---|
+| NeuMF | **0.2251** | **0.2391** | **0.1898** | **0.3083** | **0.8203** |
+| User-Based CF | 0.1467 | 0.1352 | 0.1160 | 0.1948 | 0.6524 |
+| Hybrid | 0.1475 | 0.1327 | 0.1164 | 0.1943 | 0.6578 |
+| Item-Based CF | 0.1247 | 0.1146 | 0.0979 | 0.1611 | 0.5904 |
+| KNNBaseline | 0.1059 | 0.0816 | 0.0778 | 0.1316 | 0.5027 |
+| SVD++ | 0.0896 | 0.0701 | 0.0671 | 0.1089 | 0.4759 |
+| Popularity | 0.0653 | 0.0497 | 0.0473 | 0.0764 | 0.3914 |
+| SVD | 0.0711 | 0.0508 | 0.0508 | 0.0715 | 0.4032 |
+| NMF | 0.0542 | 0.0380 | 0.0387 | 0.0525 | 0.3316 |
+| Content-Based | 0.0236 | 0.0199 | 0.0174 | 0.0296 | 0.1872 |
 
-### B. MusicAI: Bảng xếp hạng Top-10 trên Tập Test Million Song Dataset (N = 2.520 users)
-| Hạng | Tên Mô hình | Họ Thuật toán | Precision@10 | Recall@10 | NDCG@10 | Hit Rate@10 | Coverage | Latency (ms) |
-|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1** | **Item-Based CF** | **Item-Item Adjusted Cosine (Top-50)** | **0.0307** | **0.1544** | **0.1085** | **24.48%** | **93.20%** | **9.72 ms** |
-| **2** | **User-Based CF** | **User Taste Cosine Vectors** | **0.0297** | **0.1535** | **0.1075** | **23.89%** | 65.45% | 3.15 ms |
-| 3 | Implicit ALS (iALS) | Matrix Factorization (Confidence Log) | 0.0249 | 0.1377 | 0.0856 | 21.11% | 62.90% | 5.99 ms |
-| 4 | BPR-MF | Pairwise Margin Ranking Loss | 0.0201 | 0.1066 | 0.0674 | 16.43% | 71.32% | 5.64 ms |
-| 5 | Neural CF (NeuMF) | PyTorch Non-linear (GMF + MLP) | 0.0163 | 0.0886 | 0.0543 | 13.49% | 58.17% | 5.53 ms |
-| 6 | Popularity Baseline | Global Play Count Frequency | 0.0125 | 0.0672 | 0.0398 | 10.04% | 3.70% | 2.62 ms |
+**Nhạc (Million Song Dataset, 2.520 người dùng test, phù hợp = mọi bài đã nghe)**
 
----
+| Mô hình | Precision@10 | Recall@10 | F1@10 | NDCG@10 | Hit Rate@10 |
+|---|---|---|---|---|---|
+| Item-Based CF | **0.0331** | **0.1664** | **0.0522** | **0.1159** | **0.2587** |
+| Hybrid | 0.0323 | 0.1639 | 0.0511 | 0.1147 | 0.2563 |
+| User-Based CF | 0.0298 | 0.1549 | 0.0473 | 0.1041 | 0.2393 |
+| SVD | 0.0183 | 0.0883 | 0.0283 | 0.0602 | 0.1508 |
+| SVD++ | 0.0167 | 0.0815 | 0.0260 | 0.0531 | 0.1421 |
+| NeuMF | 0.0161 | 0.0780 | 0.0250 | 0.0475 | 0.1393 |
+| Content-Based | 0.0125 | 0.0705 | 0.0203 | 0.0468 | 0.1091 |
+| KNNBaseline | 0.0141 | 0.0673 | 0.0218 | 0.0421 | 0.1159 |
+| NMF | 0.0127 | 0.0629 | 0.0197 | 0.0390 | 0.1083 |
+| Popularity | 0.0120 | 0.0591 | 0.0187 | 0.0367 | 0.1004 |
 
-## 3. Cấu trúc Thư mục Dự án (Project Layout)
+## Cấu trúc thư mục
 
 ```text
-AI-Recommendation-System/
-├── backend/                      # Dịch vụ FastAPI Backend hiệu năng cao
-│   ├── app/
-│   │   ├── api/v1/               # Router CineAI (/api/v1/*) & MusicAI (/api/music/*)
-│   │   ├── core/                 # Cấu hình cài đặt, đường dẫn và CORS
-│   │   ├── schemas/              # Khế ước dữ liệu Pydantic v2 (Movies & Music)
-│   │   ├── services/             # Model Registry, Dịch vụ Phim, Dịch vụ Bài hát
-│   │   └── main.py               # Điểm khởi chạy ASGI FastAPI Server
-│   └── requirements.txt          # Dependencies tối giản cho Production Backend
-├── frontend/                     # Ứng dụng React + TypeScript + Tailwind CSS
-│   ├── src/
-│   │   ├── components/           # UI Components (Navbar, DomainSwitcher, MovieCard, SongCard, Modals)
-│   │   ├── context/              # UserContext (CineAI) & DomainContext (MusicAI & Switcher)
-│   │   ├── pages/                # Route-based Lazy Loaded Pages (CineAI & MusicAI)
-│   │   ├── services/             # api.ts (CineAI Client) & musicApi.ts (MusicAI Client)
-│   │   └── test/                 # Vitest Component Unit Tests (11/11 tests PASS)
-│   ├── e2e_multidomain.cjs       # Playwright E2E Browser Test Suite (22/22 scenarios PASS)
-│   └── nginx.conf                # Nginx production reverse proxy & security headers
-├── data/                         # Thư mục dữ liệu (Được quản lý tách biệt)
-│   ├── processed/                # Dữ liệu CineAI đã làm sạch (movies_clean.csv, train.csv)
-│   └── music/processed/          # Dữ liệu MusicAI đã tiền xử lý (songs.csv, train.csv)
-├── models/checkpoints/           # Checkpoints CineAI (.pkl) & MusicAI (models/checkpoints/music/*.pkl)
-├── docker-compose.yml            # Điều phối Container Docker (Backend + Frontend)
-├── Dockerfile.backend            # Image Backend FastAPI (Python 3.11-slim, User appuser)
-├── Dockerfile.frontend           # Image Frontend Multi-stage (Node 20 -> Nginx Unprivileged)
-└── scripts/                      # Bộ công cụ kiểm toán, xác thực và đo đạc hiệu năng
+backend/app/        FastAPI: main.py (đường dẫn API), recommender.py (nạp mô hình, gợi ý), config.py
+frontend/src/       React + TypeScript: App.tsx, components/, i18n.ts (Việt/Anh), media.ts (poster, nhạc nghe thử)
+src/models/         10 mô hình
+src/evaluation/     5 độ đo (metrics.py), bộ đánh giá Top-K (evaluator.py), benchmark phần phim
+scripts/            train_music_models.py (huấn luyện + đánh giá phần nhạc), ensure_artifacts.py
+models/checkpoints/ checkpoint phần phim (.pkl); phần nhạc nằm trong music/ (tải từ GitHub Release)
+results/            kết quả thực nghiệm (.csv)
 ```
 
----
+## API
 
-## 4. Hướng dẫn Cài đặt và Chạy Hệ thống
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/{movies\|music}/meta` | 10 mô hình (kèm tham số), bảng 5 độ đo, người dùng mẫu |
+| GET | `/api/{movies\|music}/recommend?user_id=&model=&k=` | Top-K gợi ý (bỏ các mục người dùng đã xem/nghe) |
+| GET | `/api/{movies\|music}/users/{id}/history` | Lịch sử của người dùng trong tập huấn luyện |
+| GET | `/api/health` | Kiểm tra máy chủ |
 
-### 4.1. Chuẩn bị Tiền điều kiện
-- **Python:** 3.11+
-- **Node.js:** v20+ hoặc v24+
-- **Docker & Docker Compose:** (Nếu muốn chạy container hóa)
+Người dùng không có trong dữ liệu (ví dụ `user_id=-1`) được gợi ý bằng Popularity (khởi đầu lạnh).
+Poster phim lấy từ Wikipedia, ảnh bìa và đoạn nghe thử 30 giây lấy từ iTunes Search API, ngay trên trình duyệt (không cần API key).
 
-### 4.2. Clone Repository & Cài đặt Môi trường
-```bash
-# 1. Clone repository
-git clone https://github.com/HoangTuan1301/AI-Recommendation-System.git
-cd AI-Recommendation-System
-
-# 2. Thiết lập Python Virtual Environment
-python -m venv .venv
-# Trên Windows:
-.\.venv\Scripts\Activate.ps1
-# Trên Linux/macOS:
-source .venv/bin/activate
-
-# 3. Cài đặt Python Dependencies
-pip install -r requirements.txt
-
-# 4. Cài đặt Frontend Dependencies
-cd frontend
-npm install
-cd ..
-```
-
-### 4.3. Xác thực Dữ liệu và Checkpoints
-> [!IMPORTANT]
-> **Tự động vs Cung cấp thủ công:**
-> - Checkpoints và Dữ liệu đã xử lý được lưu trữ tại `models/checkpoints/` và `data/` (bị Git bỏ qua theo chuẩn ML).
-> - Trước khi khởi động, chạy script kiểm tra toàn vẹn để đảm bảo 16 mô hình và các tệp dữ liệu đã sẵn sàng:
+## Chạy trên máy
 
 ```bash
-python scripts/verify_production_artifacts.py
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
+# tải dữ liệu + checkpoint nhạc (chỉ lần đầu)
+ARTIFACTS_DOWNLOAD_URL=<link file production_artifacts.tar.gz trong GitHub Release> python scripts/ensure_artifacts.py
+python -m uvicorn backend.app.main:app --port 8000
+
+cd frontend && npm install && npm run dev                # http://localhost:5173
 ```
-*Kết quả hợp lệ:* `OVERALL ARTIFACT STATUS: ALL VERIFIED (PASS)` (16/16 checkpoints OK, 8/8 datasets OK).
 
----
+Huấn luyện lại phần nhạc: `python scripts/train_music_models.py tune` rồi `python scripts/train_music_models.py final`.
+Phần phim: `python src/evaluation/benchmark_phase4c.py`.
 
-## 5. Khởi động Ứng dụng
+Kiểm thử: `pytest tests` và `cd frontend && npm test`.
 
-### Cách 1: Khởi động Trực tiếp (Local Development)
+## Triển khai
 
-**Cửa sổ dòng lệnh 1 — Khởi động FastAPI Backend (Port 8000):**
-```bash
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
-- Tài liệu tương tác Swagger UI: `http://127.0.0.1:8000/docs`
-- Kiểm tra sức khỏe hệ thống: `http://127.0.0.1:8000/api/v1/health`
+- **Render** (backend, Docker, `Dockerfile.backend`): biến môi trường `ARTIFACTS_DOWNLOAD_URL`
+  (link `production_artifacts.tar.gz` của bản release mới nhất), `CORS_ORIGINS`, `MAX_CACHED_MODELS=3`.
+  Tạo lại file này bằng `python scripts/ensure_artifacts.py --pack`.
+- **Vercel** (frontend, thư mục `frontend`): biến môi trường `VITE_API_BASE_URL=https://cineai-musicai-backend.onrender.com`.
 
-**Cửa sổ dòng lệnh 2 — Khởi động React Frontend (Port 5173):**
-```bash
-cd frontend
-npm run dev
-```
-- Mở trình duyệt tại: `http://localhost:5173`
-
----
-
-### Cách 2: Khởi động bằng Docker Compose (Khuyến nghị cho Production)
-
-```bash
-# Xây dựng và khởi chạy 2 containers ở chế độ nền
-docker compose up -d --build
-
-# Kiểm tra trạng thái sức khỏe
-docker compose ps
-```
-- **Web App (Nginx SPA + Reverse Proxy):** `http://localhost:3000`
-- **FastAPI Backend:** `http://localhost:8000/docs`
-
----
-
-## 6. Hướng dẫn Kiểm thử Toàn bộ Hệ thống (Testing Suite)
-
-Dự án sở hữu quy trình kiểm định chất lượng phần mềm nghiêm ngặt với 4 tầng kiểm thử:
-
-### A. Kiểm thử Pytest Backend (134 Tests — 100% PASS)
-Kiểm thử toàn vẹn hợp đồng API, thuật toán 16 mô hình, lazy loading, và không rò rỉ dữ liệu:
-```bash
-pytest tests/ -q
-```
-*Kết quả:* `134 passed in ~35s`.
-
-### B. Kiểm thử Vitest Frontend (11 Tests — 100% PASS)
-Kiểm thử giao diện CineAI, Domain Switcher, SongCard, MusicModelSelector, và Leaderboard:
-```bash
-cd frontend
-npx vitest run
-```
-*Kết quả:* `11 passed (2 test files) in 1.2s`.
-
-### C. Kiểm thử E2E Thực tế trên Trình duyệt bằng Playwright (22 Scenarios — 100% PASS)
-Thực hiện 15 kịch bản tương tác người dùng thực tế với backend và frontend thật:
-```bash
-cd frontend
-node e2e_multidomain.cjs
-```
-*Kết quả:* `22 passed, 0 failed, 0 console errors, 0 network errors`. Ảnh chụp màn hình lưu tại `reports/screenshots/e2e_m6/`.
-
-### D. Đo đạc Hiệu năng & Bộ nhớ Thực tế
-```bash
-python scripts/benchmark_m6_performance.py
-```
-*Kết quả:* Thời gian đáp ứng API P95 < 15ms; Bộ nhớ RAM tiêu thụ 61.5 MB RSS.
-
----
-
-## 7. Giấy phép & Thông tin Đóng góp
-Dự án được nghiên cứu và phát triển trong khuôn khổ môn học Trí tuệ nhân tạo (Học kỳ 5). Toàn bộ mã nguồn tuân thủ giấy phép mã nguồn mở MIT.
+Gói miễn phí của Render tắt máy chủ sau 15 phút không dùng; lần mở đầu tiên mất khoảng 30–60 giây và web sẽ báo điều đó.

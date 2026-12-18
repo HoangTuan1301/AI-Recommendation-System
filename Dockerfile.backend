@@ -49,11 +49,19 @@ RUN mkdir -p /app/data/processed \
 # Switch to unprivileged user
 USER appuser
 
+# Download data + music checkpoints once, while the image is BUILT, so waking the
+# free server does not have to download 34 MB first. The link is pinned to a commit
+# of the `artifacts` branch; the checksum guarantees the file is the expected one.
+ARG ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/48737b97d2799891d56670a22d866996ca795b67/production_artifacts.tar.gz
+ARG ARTIFACTS_SHA256=26a39eac7570e8256c634a284796fab01a7fe7f8bfb66773abd1ba760a8b9e46
+RUN ARTIFACTS_DOWNLOAD_URL="$ARTIFACTS_DOWNLOAD_URL" ARTIFACTS_SHA256="$ARTIFACTS_SHA256" \
+    python scripts/ensure_artifacts.py
+
 EXPOSE 8000
 
 # Health Check supporting dynamic port
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -f http://localhost:${PORT:-8000}/api/health || exit 1
 
-# Start container: ensures model artifacts exist, then starts Uvicorn
+# Start container: checks the artifacts are present (no download needed), then starts Uvicorn
 CMD ["sh", "-c", "python scripts/ensure_artifacts.py && uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

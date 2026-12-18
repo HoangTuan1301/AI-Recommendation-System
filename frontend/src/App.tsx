@@ -43,22 +43,37 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = lang; save('lang', lang) }, [lang])
   useEffect(() => { save('domain', domain); document.title = t.appName }, [domain, t])
 
-  // Domain data (models, metrics, sample users). The free server may be asleep: say so after 3 s.
+  // Domain data (models, metrics, sample users). The free server sleeps after 15 minutes
+  // and answers with errors while it wakes up, so keep trying for about 2 minutes.
   const m = meta[domain]
+  const attempts = useRef(0)
   useEffect(() => {
     if (m) return
     let alive = true
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
     setMetaError(false)
-    const timer = setTimeout(() => alive && setSlow(true), 3000)
+    const slowTimer = setTimeout(() => alive && setSlow(true), 3000)
     api.meta(domain)
       .then((data) => {
         if (!alive) return
+        attempts.current = 0
+        setSlow(false)
         setMeta((prev) => ({ ...prev, [domain]: data }))
         setUsers((prev) => ({ ...prev, [domain]: prev[domain] ?? data.sample_users[0]?.id ?? data.user_id_range[0] }))
       })
-      .catch(() => alive && setMetaError(true))
-      .finally(() => { clearTimeout(timer); if (alive) setSlow(false) })
-    return () => { alive = false; clearTimeout(timer) }
+      .catch(() => {
+        if (!alive) return
+        attempts.current += 1
+        if (attempts.current < 24) {
+          setSlow(true)
+          retryTimer = setTimeout(() => alive && setRetry((n) => n + 1), 5000)
+        } else {
+          attempts.current = 0
+          setMetaError(true)
+        }
+      })
+      .finally(() => clearTimeout(slowTimer))
+    return () => { alive = false; clearTimeout(slowTimer); clearTimeout(retryTimer) }
   }, [domain, m, retry])
 
   const user = users[domain]
@@ -70,8 +85,13 @@ export default function App() {
     let alive = true
     setRecsLoading(true)
     setRecsError(false)
-    api.recommend(domain, user, model, k)
-      .then((r) => alive && setRecs(r))
+    const tryLoad = (left: number): Promise<void> =>
+      api.recommend(domain, user, model, k)
+        .then((r) => { if (alive) setRecs(r) })
+        .catch(() => (left > 0 && alive
+          ? new Promise<void>((r) => setTimeout(r, 4000)).then(() => tryLoad(left - 1))
+          : Promise.reject(new Error('failed'))))
+    tryLoad(5)
       .catch(() => alive && setRecsError(true))
       .finally(() => alive && setRecsLoading(false))
     return () => { alive = false }

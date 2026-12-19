@@ -156,10 +156,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 
 /* Movies home */
 .movies { padding-bottom: 80px; }
-.hero { position: relative; min-height: 620px; display: flex; align-items: center; overflow: hidden; background: #2b1714; }
-.hero-bg { position: absolute; right: 0; top: 0; height: 100%; width: 62%; object-fit: cover; object-position: center 20%; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 35%, rgba(20,20,22,0.6) 55%, rgba(20,20,22,0) 80%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
-.hero-text { position: relative; z-index: 1; max-width: 560px; padding: 120px 56px 40px; }
 .hero h1 { font-size: clamp(40px, 5vw, 66px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; margin: 10px 0 12px; }
 .kicker { margin: 0; font-size: 14px; font-weight: 800; }
 .tag-red { background: var(--red); padding: 2px 6px; border-radius: 2px; margin-right: 4px; }
@@ -500,3 +496,36 @@ nav.side-box a[aria-current='page'] { color: #fff; }
 .viewer-text b { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1280px) { .topnav.music-theme .viewer-text { display: none; } .topnav.music-theme .viewer-btn { padding-right: 8px; } }
 @media (max-width: 1180px) { .viewer-text { display: none; } .viewer-btn { padding-right: 8px; } .topnav { gap: 12px; } }
+
+/* Movie hero v2: text left, framed poster right over a blurred copy of it */
+.hero { position: relative; overflow: hidden; background: #1A1416; }
+.hero-ambient { position: absolute; inset: 0; }
+.hero-ambient img { position: absolute; right: -5%; top: -10%; width: 75%; height: 120%; object-fit: cover; filter: blur(48px) saturate(1.3); opacity: 0.55; transform: scale(1.1); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 22%, rgba(20,20,22,0.55) 60%, rgba(20,20,22,0.25) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 35%); }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; padding: 110px 56px 40px; max-width: 1400px; }
+.hero-text { max-width: 600px; }
+.hero-poster { width: 280px; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08); transform: rotate(2deg); transition: transform 0.2s; }
+.hero-poster:hover { transform: rotate(0deg) scale(1.02); }
+.hero-poster .poster { border-radius: 0; }
+.hero-poster .poster-title { font-size: 28px; padding: 20px; }
+.next-up { margin-top: 28px; }
+.next-up p { margin: 0 0 8px; }
+.next-up ul { display: flex; gap: 10px; }
+.next-up button { position: relative; display: block; width: 78px; border-radius: 4px; overflow: hidden; }
+.next-up button:hover { outline: 2px solid #fff; }
+.next-up .poster-title { font-size: 10px; padding: 5px; }
+.next-num { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 3px; background: rgba(0,0,0,0.75); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+
+/* Viewer button v2 */
+.viewer-btn { gap: 10px; padding: 5px 12px 5px 5px; }
+.viewer-ico { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #34343B; color: #E5E5E8; }
+.viewer-ico svg { width: 18px; height: 18px; }
+.viewer-ico.me { background: rgba(232,69,60,0.18); color: var(--red); }
+.music-theme .viewer-ico.me { background: rgba(62,224,208,0.16); color: var(--aqua); }
+.viewer-text { line-height: 1.3; gap: 1px; }
+.viewer-text small { font-size: 11px; letter-spacing: 0.01em; }
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: 1fr; padding: 150px 20px 30px; gap: 20px; }
+  .hero-poster { display: none; }
+  .hero-ambient img { width: 100%; right: 0; }
+}

@@ -3,7 +3,7 @@ import { api, type Item, type TrendMovie } from '../api'
 import { tagName } from '../i18n'
 import { MODEL_ORDER, SHORT, type Viewer } from '../profile'
 import { toggle, update } from '../store'
-import { matchPct, Poster, Status, useApp, useLoad } from '../ui'
+import { matchPct, Poster, Status, tileColor, useApp, useLoad } from '../ui'
 import { useMedia } from '../media'
 
 type Detail = { kind: 'rec'; item: Item } | { kind: 'trend'; item: TrendMovie }
@@ -42,7 +42,8 @@ export function Movies({ viewer, model, setModel }: { viewer: Viewer; model: str
   return (
     <div className="movies">
       {hero ? <Hero item={hero} who={who} model={SHORT[recs.data!.model]} why={why(hero)}
-        liked={liked(hero.id)} onLike={me ? () => like(hero.id) : undefined} onWhy={() => setDetail({ kind: 'rec', item: hero })} />
+        liked={liked(hero.id)} onLike={me ? () => like(hero.id) : undefined} onWhy={() => setDetail({ kind: 'rec', item: hero })}
+        next={items.slice(1, 4)} onOpen={(it) => setDetail({ kind: 'rec', item: it })} />
         : <div className="hero-empty"><Status waking={recs.waking} error={recs.error} retry={recs.retry} /></div>}
 
       <div className="model-row" role="radiogroup" aria-label={t.modelPick}>
@@ -96,24 +97,42 @@ export function Movies({ viewer, model, setModel }: { viewer: Viewer; model: str
   )
 }
 
-function Hero({ item, who, model, why, liked, onLike, onWhy }: {
+function Hero({ item, who, model, why, liked, onLike, onWhy, next, onOpen }: {
   item: Item; who: string; model: string; why: string; liked: boolean; onLike?: () => void; onWhy: () => void
+  next: Item[]; onOpen: (it: Item) => void
 }) {
   const { t } = useApp()
   const media = useMedia('movies', item)
   return (
     <section className="hero">
-      {media?.image && <img className="hero-bg" src={media.image} alt="" />}
+      <div className="hero-ambient" style={{ background: `radial-gradient(70% 90% at 75% 40%, ${tileColor(item.id)} 0%, transparent 70%)` }}>
+        {media?.image && <img src={media.image} alt="" />}
+      </div>
       <div className="hero-shade" />
-      <div className="hero-text">
-        <p className="kicker"><span className="tag-red">{t.number1}</span> {t.forYou(who)} {t.by(model)}</p>
-        <h1>{item.title}</h1>
-        <p className="meta"><b className="green">{t.match(matchPct(1))}</b> {item.year} {item.tags.slice(0, 2).map((g) => <span key={g} className="boxed">{tagName(t, g)}</span>)}</p>
-        <p className="why">{why}</p>
-        <div className="row gap">
-          {onLike && <button className="btn white" aria-pressed={liked} onClick={onLike}>{liked ? `✓ ${t.liked}` : `+ ${t.like}`}</button>}
-          <button className="btn glass" onClick={onWhy}>ⓘ {t.whyRec}</button>
+      <div className="hero-grid">
+        <div className="hero-text">
+          <p className="kicker"><span className="tag-red">{t.number1}</span> {t.forYou(who)} {t.by(model)}</p>
+          <h1>{item.title}</h1>
+          <p className="meta"><b className="green">{t.match(matchPct(1))}</b> {item.year} {item.tags.slice(0, 3).map((g) => <span key={g} className="boxed">{tagName(t, g)}</span>)}</p>
+          <p className="why">{why}</p>
+          <div className="row gap">
+            {onLike && <button className="btn white" aria-pressed={liked} onClick={onLike}>{liked ? `✓ ${t.liked}` : `+ ${t.like}`}</button>}
+            <button className="btn glass" onClick={onWhy}>ⓘ {t.whyRec}</button>
+          </div>
+          {next.length > 0 && (
+            <div className="next-up">
+              <p className="muted small">{t.nextUp}</p>
+              <ul>
+                {next.map((n, i) => (
+                  <li key={n.id}><button onClick={() => onOpen(n)} aria-label={n.title}>
+                    <Poster item={n} /><span className="next-num">{i + 2}</span>
+                  </button></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
+        <button className="hero-poster" onClick={onWhy} aria-label={item.title}><Poster item={item} /></button>
       </div>
     </section>
   )

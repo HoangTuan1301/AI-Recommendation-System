@@ -33,6 +33,8 @@ const Icon = {
   liked: <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5s-6.2-3.7-6.2-8.2A3.4 3.4 0 0 1 10 6.1a3.4 3.4 0 0 1 6.2 2.2c0 4.5-6.2 8.2-6.2 8.2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>,
   compare: <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15V9M8 15V5M12 15v-4M16 15V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
   chev: <svg viewBox="0 0 12 12" className="chev" aria-hidden="true"><path d="M2 4.5 6 8l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  spark: <svg viewBox="0 0 20 20"><path d="M10 2.5l1.7 4.9 4.8 1.6-4.8 1.7L10 15.6l-1.7-4.9-4.8-1.7 4.8-1.6z" fill="currentColor" /><path d="M15.5 13.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" /></svg>,
+  users: <svg viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M2.5 16c.6-2.8 2.6-4.3 5-4.3s4.4 1.5 5 4.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="14" cy="7.8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M13.6 11.8c1.9.1 3.4 1.4 3.9 3.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>,
   tick: <svg viewBox="0 0 16 16" className="tick" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 }
 
@@ -44,13 +46,12 @@ function ViewerMenu({ vc }: { vc: ViewerControls }) {
   const describe = (s: SampleUser) => s.taste.slice(0, 2).map((g) => tagName(t, g)).join(', ')
   const isMe = vc.mode === 'me' && !!me
   const label = isMe ? t.myTaste : `${t.sampleUser} #${current?.id ?? ''}`
-  const myInitial = me ? (me.name.trim()[0] ?? '?').toUpperCase() : ''
 
   return (
     <div className="viewer" ref={pop.ref}>
       <button className="viewer-btn" aria-haspopup="menu" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}
         title={`${t.viewingFor}: ${label}`} aria-label={`${t.viewingFor}: ${label}`}>
-        <span className={`mini-av ${isMe ? '' : 'sample'}`}>{isMe ? myInitial : '#'}</span>
+        <span className={`viewer-ico ${isMe ? 'me' : ''}`} aria-hidden="true">{isMe ? Icon.spark : Icon.users}</span>
         <span className="viewer-text"><small>{t.viewingFor}</small><b>{label}</b></span>
         {Icon.chev}
       </button>
@@ -59,8 +60,8 @@ function ViewerMenu({ vc }: { vc: ViewerControls }) {
           {me && <>
             <p className="menu-label">{t.yourAccount}</p>
             <button role="menuitemradio" aria-checked={isMe} onClick={() => { vc.setMode('me'); pop.setOpen(false) }}>
-              <span className="mini-av">{myInitial}</span>
-              <span className="grow"><b>{t.myTaste}</b><small>{me.name}</small></span>
+              <span className="viewer-ico me" aria-hidden="true">{Icon.spark}</span>
+              <span className="grow"><b>{t.myTaste}</b><small>{t.myTasteSub(me.movies.length, me.artists.length)}</small></span>
               {isMe && Icon.tick}
             </button>
             <div className="menu-sep" />
@@ -72,7 +73,7 @@ function ViewerMenu({ vc }: { vc: ViewerControls }) {
               return (
                 <button key={s.id} role="menuitemradio" aria-checked={on}
                   onClick={() => { vc.setSampleId(s.id); vc.setMode('sample'); pop.setOpen(false) }}>
-                  <span className="mini-av sample">#</span>
+                  <span className="viewer-ico" aria-hidden="true">{Icon.users}</span>
                   <span className="grow"><b>{t.sampleUser} #{s.id}</b><small>{describe(s)}</small></span>
                   {on && Icon.tick}
                 </button>

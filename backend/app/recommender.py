@@ -88,6 +88,9 @@ class Domain:
         else:
             self._load_music()
         self.seen = self.train.groupby("user_id")["item_id"].apply(set).to_dict()
+        liked = self.train[self.train.value >= 4] if key == "movies" else self.train
+        self.liked = {int(u): set(map(int, g)) for u, g in liked.groupby("user_id")["item_id"]}
+        self.item_users = {int(i): set(map(int, g)) for i, g in liked.groupby("item_id")["user_id"]}
         self.all_items = np.array(sorted(self.items), dtype=int)
         self.sample_users = self._pick_sample_users()
 
@@ -222,6 +225,92 @@ class Domain:
             "inference_ms": round((time.perf_counter() - t1) * 1000, 1),
             "load_ms": round(load_ms, 1), "items": out,
         }
+
+
+    # ---------- new users: profile -> closest real user ----------
+    def pick_list(self, n: int = 48) -> dict:
+        """Well-known items a new user can pick from (most liked in the data)."""
+        if self.key == "movies":
+            pop = sorted(self.item_users, key=lambda i: -len(self.item_users[i]))[:n]
+            return {"items": [self.items[i] for i in pop]}
+        per_artist = {}
+        for i, users in self.item_users.items():
+            a = self.items[i]["artist"]
+            per_artist.setdefault(a, set()).update(users)
+        top = sorted(per_artist, key=lambda a: -len(per_artist[a]))[:n]
+        return {"artists": [{"name": a, "listeners": len(per_artist[a])} for a in top]}
+
+    def _profile_items(self, items: list, artists: list) -> set:
+        p = {int(i) for i in items if int(i) in self.items}
+        if artists:
+            names = {a.lower() for a in artists}
+            p |= {i for i, it in self.items.items() if it.get("artist", "").lower() in names}
+        return p
+
+    def closest_users(self, profile: set, n: int = 3) -> list:
+        """Real users whose liked items overlap the profile most (cosine on item sets)."""
+        scored = []
+        for u, liked in self.liked.items():
+            ov = len(liked & profile)
+            if ov:
+                scored.append((ov / np.sqrt(len(liked) * max(len(profile), 1)), ov, u))
+        scored.sort(reverse=True)
+        return [(u, ov) for _, ov, u in scored[:n]]
+
+    def _because(self, item: int, profile: set):
+        users = self.item_users.get(item, set())
+        best, best_n = None, 0
+        for p in profile:
+            pu = self.item_users.get(p, set())
+            n = len(users & pu) / np.sqrt(max(len(pu), 1))
+            if n > best_n:
+                best, best_n = p, n
+        return best
+
+    def recommend_for(self, items: list, artists: list, model_id: str, k: int = 10) -> dict:
+        """Recommend for someone who is not in the training data. Their picks are matched to
+        the most similar real user, whose fitted model state the chosen model then uses."""
+        profile = self._profile_items(items, artists)
+        proxies = self.closest_users(profile)
+        if not proxies:
+            res = self.recommend(-1, model_id, k + len(profile))
+        else:
+            # Blend the chosen model's lists for the 3 closest users (reciprocal-rank fusion).
+            fused, info, res = {}, {}, None
+            for u, _ in proxies:
+                r = self.recommend(u, model_id, 2 * k + len(profile))
+                res = res or r
+                for it in r["items"]:
+                    fused[it["id"]] = fused.get(it["id"], 0.0) + 1.0 / (10 + it["rank"])
+                    info.setdefault(it["id"], it)
+            order = sorted(fused, key=lambda i: -fused[i])
+            res = {**res, "items": [{**info[i], "score": round(fused[i], 4)} for i in order]}
+        out = []
+        for it in res["items"]:
+            if it["id"] in profile:
+                continue
+            b = self._because(it["id"], profile)
+            out.append({**it, "rank": len(out) + 1,
+                        "because": None if b is None else {"id": b, "title": self.items[b]["title"],
+                                                           "artist": self.items[b].get("artist")}})
+            if len(out) == k:
+                break
+        return {**res, "items": out, "similar_users": [{"id": u, "overlap": ov} for u, ov in proxies],
+                "profile_size": len(profile)}
+
+    def similar(self, item: int, k: int = 12, exclude: list = ()) -> dict:
+        """Items most often liked by the same people (item-item co-occurrence, cosine)."""
+        users = self.item_users.get(item, set())
+        counts = {}
+        for u in users:
+            for j in self.liked.get(u, ()):
+                counts[j] = counts.get(j, 0) + 1
+        skip = {item, *map(int, exclude)}
+        scored = sorted(((c / np.sqrt(len(self.item_users[j]) * max(len(users), 1)), j)
+                         for j, c in counts.items() if j not in skip and len(self.item_users[j]) >= 5),
+                        reverse=True)[:k]
+        return {"item": self.items.get(item), "items": [{**self.items[j], "score": round(float(s), 4)}
+                                                        for s, j in scored]}
 
 
 DOMAINS = {}

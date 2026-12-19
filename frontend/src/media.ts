@@ -9,7 +9,7 @@ import type { Item } from './api'
 
 export interface Media { image?: string; preview?: string }
 
-const PREFIX = 'media:v2:'
+const PREFIX = 'media:v3:'
 const memory = new Map<string, Promise<Media>>()
 
 function readStore(key: string): Media | null {
@@ -43,7 +43,7 @@ interface WikiPage { title: string; index: number; thumbnail?: { source: string 
 
 async function moviePoster(item: Item): Promise<Media> {
   const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*' +
-    '&generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pilicense=any&pithumbsize=342' +
+    '&generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pilicense=any&pithumbsize=500' +
     `&gsrsearch=${encodeURIComponent(`${item.title} ${item.year ?? ''} film`)}`
   const data = await (await fetch(url)).json()
   const pages = Object.values((data?.query?.pages ?? {}) as Record<string, WikiPage>).sort((a, b) => a.index - b.index)

@@ -48,7 +48,8 @@ function ViewerMenu({ vc }: { vc: ViewerControls }) {
 
   return (
     <div className="viewer" ref={pop.ref}>
-      <button className="viewer-btn" aria-haspopup="menu" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+      <button className="viewer-btn" aria-haspopup="menu" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}
+        title={`${t.viewingFor}: ${label}`} aria-label={`${t.viewingFor}: ${label}`}>
         <span className={`mini-av ${isMe ? '' : 'sample'}`}>{isMe ? myInitial : '#'}</span>
         <span className="viewer-text"><small>{t.viewingFor}</small><b>{label}</b></span>
         {Icon.chev}

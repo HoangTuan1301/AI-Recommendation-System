@@ -495,3 +495,8 @@ nav.side-box a[aria-current='page'] { color: #fff; }
   .library { position: static; height: auto; max-height: 420px; }
   .nav-center { order: 4; width: 100%; flex-basis: 100%; }
 }
+.nav-center { min-width: 220px; }
+.viewer-btn { max-width: 240px; }
+.viewer-text b { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) { .topnav.music-theme .viewer-text { display: none; } .topnav.music-theme .viewer-btn { padding-right: 8px; } }
+@media (max-width: 1180px) { .viewer-text { display: none; } .viewer-btn { padding-right: 8px; } .topnav { gap: 12px; } }

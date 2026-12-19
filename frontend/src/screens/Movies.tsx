@@ -207,7 +207,7 @@ function DetailModal({ detail, onClose, why, liked, onLike, genres, exclude, onO
                 <h3>{t.similarTitles}</h3>
                 <ul className="mini-grid">
                   {sim.data.items.slice(0, 6).map((s) => (
-                    <li key={s.id}><button onClick={() => onOpen({ ...s, because: { id: it.id as number, title: it.title } })} aria-label={s.title}><Poster item={s} /></button></li>
+                    <li key={s.id}><button onClick={() => onOpen({ ...s, because: { id: it.id as number, title: it.title } })} aria-label={s.title}><Poster item={s} /></button><b>{s.title}</b></li>
                   ))}
                 </ul>
               </>}

@@ -146,7 +146,7 @@ export function Music({ viewer, model, setModel, query, setQuery }: {
 
   const why = (it: Item) => it.because
     ? t.whyBecauseSong(it.because.artist ? `${it.because.title} (${it.because.artist})` : it.because.title)
-    : artists.some((a) => a.toLowerCase() === (it.artist ?? '').toLowerCase()) ? t.whySameArtist : t.whySimilar
+    : artists.some((a) => a.toLowerCase() === (it.artist ?? '').toLowerCase()) ? t.whySameArtist : t.whySimilarSong
   const fromItems = (items: Item[], prefix: string, withWhy = false): Track[] =>
     items.map((it) => ({ key: `${prefix}${it.id}`, title: it.title, artist: it.artist ?? '', item: it, why: withWhy ? why(it) : undefined }))
   const fromChart = (items: TrendSong[] | undefined, prefix: string): Track[] => (items ?? []).map((s) => ({

@@ -80,7 +80,7 @@ export default function App() {
       </div>
     )
   } else if (me && (path === '/' || path === '/pick-movies' || path === '/pick-artists')) {
-    page = me.movies.length < 3 ? <PickMovies edit={false} /> : me.artists.length < 3 ? <PickArtists edit={false} />
+    page = me.movies.length < 5 ? <PickMovies edit={false} /> : me.artists.length < 5 ? <PickArtists edit={false} />
       : <Redirect to="#/movies" />
   } else {
     page = <Landing />

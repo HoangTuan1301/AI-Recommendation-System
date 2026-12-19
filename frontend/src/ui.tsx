@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Item } from './api'
 import { DICTS, type Dict, type Lang } from './i18n'
 import { useMedia } from './media'
@@ -22,13 +22,59 @@ export function Logo({ music = false, onClick }: { music?: boolean; onClick?: ()
   )
 }
 
+function Flag({ lang }: { lang: Lang }) {
+  return lang === 'vi' ? (
+    <svg viewBox="0 0 30 30" className="flag" aria-hidden="true">
+      <circle cx="15" cy="15" r="15" fill="#DA251D" />
+      <polygon fill="#FFDD00" points="15,6.5 17.1,12.6 23.4,12.6 18.3,16.4 20.2,22.6 15,18.8 9.8,22.6 11.7,16.4 6.6,12.6 12.9,12.6" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 30 30" className="flag" aria-hidden="true">
+      <defs><clipPath id="flag-uk"><circle cx="15" cy="15" r="15" /></clipPath></defs>
+      <g clipPath="url(#flag-uk)">
+        <rect width="30" height="30" fill="#012169" />
+        <path d="M0,0 L30,30 M30,0 L0,30" stroke="#fff" strokeWidth="6" />
+        <path d="M0,0 L30,30 M30,0 L0,30" stroke="#C8102E" strokeWidth="2.4" />
+        <path d="M15,0 V30 M0,15 H30" stroke="#fff" strokeWidth="9" />
+        <path d="M15,0 V30 M0,15 H30" stroke="#C8102E" strokeWidth="5" />
+      </g>
+    </svg>
+  )
+}
+
+/** Round flag button that opens a small language list. */
 export function LangToggle() {
   const { lang, setLang, t } = useApp()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const names: Record<Lang, string> = { vi: 'Tiếng Việt', en: 'English' }
   return (
-    <div className="lang" role="group" aria-label={t.langName}>
-      {(['vi', 'en'] as const).map((l) => (
-        <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
-      ))}
+    <div className="langmenu" ref={ref}>
+      <button className="lang-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${t.language}: ${names[lang]}`}
+        onClick={() => setOpen(!open)}>
+        <Flag lang={lang} />
+        <svg viewBox="0 0 12 12" className={`chev ${open ? 'up' : ''}`} aria-hidden="true"><path d="M2 4.5 6 8l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <ul className="lang-list" role="listbox" aria-label={t.language}>
+          {(['vi', 'en'] as const).map((l) => (
+            <li key={l}>
+              <button role="option" aria-selected={lang === l} onClick={() => { setLang(l); setOpen(false) }}>
+                <Flag lang={l} /><span>{names[l]}</span>
+                {lang === l && <svg viewBox="0 0 16 16" className="tick" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

@@ -57,7 +57,8 @@ export function Landing() {
           <Logo />
           <div className="row gap">
             <LangToggle />
-            <button className="btn red small" onClick={() => go('#/login')}>{t.signIn}</button>
+            <button className="btn ghost small" onClick={() => go('#/login')}>{t.signIn}</button>
+            <button className="btn red small" onClick={() => go('#/signup')}>{t.signUp}</button>
           </div>
         </header>
         <div className="hero-copy">

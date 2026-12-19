@@ -131,9 +131,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .search { width: min(420px, 90vw); padding: 10px 16px; border-radius: 999px; border: 0; background: #fff; color: #141416; }
 .artist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 22px 12px; max-width: 1100px; margin: 30px auto 0; }
 .artist { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-.artist-dot { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 900; border: 3px solid transparent; }
-.artist.on .artist-dot { border-color: var(--aqua); box-shadow: 0 0 0 3px #141416 inset; }
-.artist .check { top: 0; right: calc(50% - 58px); background: var(--aqua); color: #04201D; }
 .artist-name { font-size: 14px; font-weight: 800; text-align: center; }
 
 /* Posters */
@@ -156,12 +153,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .topnav nav a[aria-current='page'] { font-weight: 800; color: #fff; }
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .sample-select { max-width: 260px; padding: 5px 8px; border-radius: 4px; border: 1px solid var(--line); background: #000; font-size: 13px; }
-.avatar { width: 32px; height: 32px; border-radius: 4px; background: #3D5A80; font-weight: 800; }
-.menu-wrap { position: relative; }
-.menu { position: absolute; right: 0; top: 42px; min-width: 220px; padding: 12px; background: rgba(0,0,0,0.92); border: 1px solid #333; border-radius: 4px; display: flex; flex-direction: column; }
-.menu p { margin: 0 0 8px; }
-.menu button { text-align: left; padding: 8px 4px; font-size: 14px; }
-.menu button:hover { text-decoration: underline; }
 
 /* Movies home */
 .movies { padding-bottom: 80px; }
@@ -320,3 +311,54 @@ nav.side-box a[aria-current='page'] { color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .landing .big-num { color: #000; }
+
+.btn.ghost { color: #fff; border: 1px solid rgba(255,255,255,0.55); background: rgba(0,0,0,0.35); }
+.btn.ghost:hover { background: rgba(255,255,255,0.12); }
+
+/* Language menu */
+.langmenu { position: relative; }
+.lang-btn { display: flex; align-items: center; gap: 4px; padding: 3px 7px 3px 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.35); color: #fff; }
+.lang-btn:hover, .lang-btn[aria-expanded='true'] { border-color: var(--accent); }
+.flag { width: 24px; height: 24px; flex: none; border-radius: 50%; }
+.chev { width: 12px; height: 12px; transition: transform 0.15s; }
+.chev.up { transform: rotate(180deg); }
+.lang-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 190px; padding: 6px; border-radius: 12px; background: #1F1F23; border: 1px solid #2E2E34; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+.lang-list button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: left; }
+.lang-list button:hover { background: #2C2C31; }
+.lang-list button[aria-selected='true'] { background: rgba(255,255,255,0.08); }
+.lang-list span { flex: 1; }
+.tick { width: 16px; height: 16px; color: var(--accent); }
+
+/* Account menu */
+.menu-wrap { position: relative; }
+.avatar { display: flex; align-items: center; gap: 4px; color: #fff; }
+.avatar > span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  background: linear-gradient(135deg, var(--accent), #8C3B2E); color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.15); }
+.music-theme .avatar > span { background: linear-gradient(135deg, var(--aqua), #1E5E5A); color: #04201D; }
+.avatar:hover > span, .avatar.open > span { box-shadow: 0 0 0 2px #fff; }
+.menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; width: 280px; padding: 8px; border-radius: 14px; background: #1F1F23; border: 1px solid #2E2E34; box-shadow: 0 16px 40px rgba(0,0,0,0.55); }
+.menu-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 10px; }
+.avatar-lg { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 19px; background: linear-gradient(135deg, var(--accent), #8C3B2E); }
+.music-theme .avatar-lg { background: linear-gradient(135deg, var(--aqua), #1E5E5A); color: #04201D; }
+.menu-who { min-width: 0; }
+.menu-who b, .menu-who small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-who small { color: var(--muted); font-size: 13px; }
+.menu-sep { height: 1px; background: #2E2E34; margin: 4px 0; }
+.menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: left; color: var(--soft); }
+.menu button:hover { background: #2C2C31; color: #fff; }
+.menu button svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.menu button.danger, .menu button.danger svg { color: #FF8A80; }
+
+/* Artist picker */
+.filters { max-width: 1100px; margin: 18px auto 0; display: flex; flex-direction: column; gap: 10px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter-row > span { width: 72px; }
+.artist-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.artist { padding: 10px; border-radius: 10px; background: #181818; gap: 6px; align-items: stretch; }
+.artist:hover { background: #242424; }
+.artist-pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; overflow: hidden; font-size: 34px; font-weight: 900; border: 3px solid transparent; }
+.artist-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.artist.on .artist-pic { border-color: var(--aqua); }
+.artist .check { top: 12px; right: 12px; background: var(--aqua); color: #04201D; }
+.artist-name { margin-top: 4px; }
+.artist-sub { font-size: 12px; color: var(--muted); text-align: center; }

@@ -95,6 +95,25 @@ def similar(domain: str, item_id: int, k: int = Query(12, ge=1, le=50), exclude:
     return _domain(domain).similar(item_id, k, [int(x) for x in _csv(exclude) if x.isdigit()])
 
 
+@app.get("/api/{domain}/search")
+def search(domain: str, q: str = "", k: int = Query(20, ge=1, le=50)):
+    return _domain(domain).search(q[:80], k)
+
+
+@app.get("/api/{domain}/artist")
+def artist(domain: str, name: str, k: int = Query(20, ge=1, le=50)):
+    return _domain(domain).by_artist(name[:120], k)
+
+
+@app.get("/api/{domain}/items")
+def items(domain: str, ids: str = ""):
+    try:
+        wanted = [int(x) for x in _csv(ids)][:100]
+    except ValueError:
+        raise HTTPException(422, "ids must be comma-separated numbers")
+    return _domain(domain).lookup(wanted)
+
+
 @app.get("/api/movies/trending")
 def movies_trending(genres: str = "", k: int = Query(12, ge=1, le=50)):
     try:

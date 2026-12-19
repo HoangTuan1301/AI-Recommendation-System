@@ -7,7 +7,7 @@ import { Auth } from './screens/Auth'
 import { Compare, MyList } from './screens/Compare'
 import { Landing } from './screens/Landing'
 import { Movies } from './screens/Movies'
-import { Music } from './screens/Music'
+import { Music, MusicSearch } from './screens/Music'
 import { PickArtists, PickMovies } from './screens/Pick'
 import { useAccount } from './store'
 import { AppCtx, Status, useLoad } from './ui'
@@ -31,6 +31,7 @@ export default function App() {
   const [sampleIds, setSampleIds] = useState<Record<Domain, number | null>>({ movies: null, music: null })
   const [models, setModels] = useState<Record<Domain, string>>({ movies: savedModel('movies'), music: savedModel('music') })
   const [cmpDomain, setCmpDomain] = useState<Domain>('movies')
+  const [musicQuery, setMusicQuery] = useState('')
   const t = DICTS[lang]
 
   const setLang = (l: Lang) => { setLangState(l); try { localStorage.setItem('lang', l) } catch { /* ignore */ } }
@@ -69,13 +70,14 @@ export default function App() {
     page = <PickArtists edit={params.get('edit') === '1'} />
   } else if (needsViewer) {
     const body = !viewer ? <Status waking={meta.waking} error={meta.error} retry={meta.retry} />
-      : path === '/music' ? <Music viewer={viewer} model={models.music} setModel={setModel('music')} />
+      : path === '/music' ? <Music viewer={viewer} model={models.music} setModel={setModel('music')} query={musicQuery} setQuery={setMusicQuery} />
       : path === '/compare' ? <Compare viewer={viewer} domain={cmpDomain} setDomain={setCmpDomain} />
       : path === '/mylist' ? <MyList viewer={viewer} />
       : <Movies viewer={viewer} model={models.movies} setModel={setModel('movies')} />
     page = (
       <div className={`app ${path === '/music' ? 'music-theme' : ''}`}>
-        <TopNav active={`#${path}`} vc={vc} music={path === '/music'} />
+        <TopNav active={`#${path}`} vc={vc} music={path === '/music'}
+          center={path === '/music' ? <MusicSearch query={musicQuery} setQuery={setMusicQuery} /> : undefined} />
         {body}
       </div>
     )

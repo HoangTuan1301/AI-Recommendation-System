@@ -87,12 +87,15 @@ export function lookupMedia(kind: 'movies' | 'music', item: Item): Promise<Media
   return memory.get(key)!
 }
 
-export function useMedia(kind: 'movies' | 'music', item: Item): Media | null {
-  const [media, setMedia] = useState<Media | null>(() => readStore(`${kind}:${item.id}`))
+export function useMedia(kind: 'movies' | 'music', item: Item | null): Media | null {
+  const [media, setMedia] = useState<Media | null>(() => (item ? readStore(`${kind}:${item.id}`) : null))
   useEffect(() => {
+    if (!item) { setMedia(null); return }
     let alive = true
+    setMedia(readStore(`${kind}:${item.id}`))
     lookupMedia(kind, item).then((m) => { if (alive) setMedia(m) })
     return () => { alive = false }
-  }, [kind, item.id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, item?.id])
   return media
 }

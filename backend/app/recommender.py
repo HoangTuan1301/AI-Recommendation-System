@@ -298,6 +298,28 @@ class Domain:
         return {**res, "items": out, "similar_users": [{"id": u, "overlap": ov} for u, ov in proxies],
                 "profile_size": len(profile)}
 
+    def _popularity(self, i: int) -> int:
+        return len(self.item_users.get(i, ()))
+
+    def search(self, q: str, k: int = 20) -> dict:
+        """Titles or artists containing the query, most liked first."""
+        q = q.strip().lower()
+        if not q:
+            return {"items": []}
+        hits = [i for i, it in self.items.items()
+                if q in it["title"].lower() or q in it.get("artist", "").lower()]
+        hits.sort(key=lambda i: -self._popularity(i))
+        return {"items": [{**self.items[i], "rank": r + 1} for r, i in enumerate(hits[:k])]}
+
+    def by_artist(self, name: str, k: int = 20) -> dict:
+        n = name.strip().lower()
+        hits = [i for i, it in self.items.items() if it.get("artist", "").lower() == n]
+        hits.sort(key=lambda i: -self._popularity(i))
+        return {"artist": name, "items": [{**self.items[i], "rank": r + 1} for r, i in enumerate(hits[:k])]}
+
+    def lookup(self, ids: list) -> dict:
+        return {"items": [self.items[i] for i in ids if i in self.items]}
+
     def similar(self, item: int, k: int = 12, exclude: list = ()) -> dict:
         """Items most often liked by the same people (item-item co-occurrence, cosine)."""
         users = self.item_users.get(item, set())

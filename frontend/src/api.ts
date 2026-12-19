@@ -95,6 +95,9 @@ export function storedNow<T>(path: string, maxAgeMs = 3 * 24 * 3600e3): T | null
 const q = (xs: (string | number)[]) => encodeURIComponent(xs.join(','))
 
 export const paths = {
+  search: (d: Domain, query: string) => cached<{ items: Item[] }>(`/${d}/search?k=30&q=${encodeURIComponent(query)}`),
+  artistSongs: (name: string) => cached<{ artist: string; items: Item[] }>(`/music/artist?k=20&name=${encodeURIComponent(name)}`),
+  items: (d: Domain, ids: number[]) => cached<{ items: Item[] }>(`/${d}/items?ids=${q(ids)}`),
   trendMovies: (genres: string[]) => `/movies/trending?k=24&genres=${q(genres)}`,
   trendSongs: (artists: string[], region: string) => `/music/trending?k=18&region=${region}&artists=${q(artists)}`,
 }
@@ -111,6 +114,9 @@ export const api = {
   history: (d: Domain, user: number) => cached<{ items: Item[]; taste: string[] }>(`/${d}/users/${user}/history?limit=30`),
   similar: (d: Domain, id: number, exclude: number[] = []) =>
     cached<{ item: Item; items: Item[] }>(`/${d}/similar/${id}?k=12&exclude=${q(exclude)}`),
+  search: (d: Domain, query: string) => cached<{ items: Item[] }>(`/${d}/search?k=30&q=${encodeURIComponent(query)}`),
+  artistSongs: (name: string) => cached<{ artist: string; items: Item[] }>(`/music/artist?k=20&name=${encodeURIComponent(name)}`),
+  items: (d: Domain, ids: number[]) => cached<{ items: Item[] }>(`/${d}/items?ids=${q(ids)}`),
   trendMovies: (genres: string[]) => stored<Trending<TrendMovie>>(paths.trendMovies(genres)),
   trendSongs: (artists: string[], region: string) => stored<Trending<TrendSong>>(paths.trendSongs(artists, region)),
 }

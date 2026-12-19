@@ -48,7 +48,7 @@ export function Music({ viewer, model, setModel }: { viewer: Viewer; model: stri
   }
   useEffect(() => { const el = audio.current; return () => el?.pause() }, [])
 
-  const name = me ? me.name : `#${(viewer as { id: number }).id}`
+  const name = me ? me.name : `${t.sampleUser} #${(viewer as { id: number }).id}`
   const isRec = (tr: Track | null) => !!tr?.item
   const likedNow = !!(me && now?.item && me.likedSongs.includes(now.item.id))
   const why = (it: Item) => it.because

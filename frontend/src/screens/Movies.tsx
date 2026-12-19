@@ -34,7 +34,7 @@ export function Movies({ viewer, model, setModel }: { viewer: Viewer; model: str
   const trend = useLoad(genres.length || viewer.kind === 'me' ? () => api.trendMovies(genres) : null, [genres.join(',')], 3)
   const items = recs.data?.items ?? []
   const hero = items[0]
-  const who = me ? me.name : `#${(viewer as { id: number }).id}`
+  const who = me ? me.name : `${t.sampleUser} #${(viewer as { id: number }).id}`
   const liked = (id: number) => !!me && me.likedMovies.includes(id)
   const like = (id: number) => me && update({ likedMovies: toggle(me.likedMovies, id) })
   const why = (it: Item) => it.because ? t.whyBecause(it.because.title) : t.whySimilar

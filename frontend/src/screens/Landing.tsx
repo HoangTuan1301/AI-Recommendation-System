@@ -120,7 +120,7 @@ export function Landing() {
       <footer className="land-foot">
         <p>{t.footer}</p>
         <p className="muted small">Data: MovieLens 100K, Million Song Dataset. Posters: Wikipedia, Apple. Previews: iTunes.
-          {' '}<a href="https://github.com/HoangTuan1301/AI-Recommendation-System">GitHub</a></p>
+          {' '}<a href="https://github.com/HoangTuan1301/ForYou">GitHub</a></p>
       </footer>
     </div>
   )

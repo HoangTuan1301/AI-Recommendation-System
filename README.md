@@ -3,7 +3,7 @@
 Bài tập lớn học phần **Trí tuệ nhân tạo** (Đại học Công nghiệp Hà Nội, nhóm 13).
 Đề tài: *Xây dựng chương trình gợi ý phim / bài hát theo sở thích ứng dụng Trí tuệ nhân tạo.*
 
-- Web: https://ai-recommendation-system-seven.vercel.app
+- Web: https://fouyou-recommendation.vercel.app
 - API: https://cineai-musicai-backend.onrender.com/docs
 
 Hệ thống dùng **cùng 10 mô hình** cho cả hai miền dữ liệu và so sánh chúng bằng **5 độ đo** xếp hạng
@@ -101,7 +101,7 @@ Poster phim lấy từ Wikipedia, ảnh bìa và đoạn nghe thử 30 giây l�
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
 # tải dữ liệu + checkpoint nhạc (chỉ lần đầu)
-ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/artifacts/production_artifacts.tar.gz python scripts/ensure_artifacts.py
+ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/ForYou/raw/artifacts/production_artifacts.tar.gz python scripts/ensure_artifacts.py
 python -m uvicorn backend.app.main:app --port 8000
 
 cd frontend && npm install && npm run dev                # http://localhost:5173
@@ -117,7 +117,7 @@ Kiểm thử: `pytest tests` và `cd frontend && npm test`.
 ## Triển khai
 
 - **Render** (backend, Docker, `Dockerfile.backend`): biến môi trường
-  `ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/AI-Recommendation-System/raw/<commit của nhánh artifacts>/production_artifacts.tar.gz`
+  `ARTIFACTS_DOWNLOAD_URL=https://github.com/HoangTuan1301/ForYou/raw/<commit của nhánh artifacts>/production_artifacts.tar.gz`
   (dùng mã commit thay vì tên nhánh, vì bộ nhớ đệm của GitHub có thể trả về bản cũ trong vài phút),
   `ARTIFACTS_SHA256` (ghi trong README của nhánh `artifacts`), `CORS_ORIGINS`, `MAX_CACHED_MODELS=3`.
   File dữ liệu nằm ở nhánh riêng `artifacts`; tạo lại bằng `python scripts/ensure_artifacts.py --pack`.
